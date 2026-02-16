@@ -42,3 +42,71 @@ __pycache__/
 # Env variants
 .env.docker
 .env.railway
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE & Editors
+.vscode/
+.VS_Code/
+*.sublime-project
+*.sublime-workspace
+.code-workspace
+
+# Database & Migrations
+*.db
+*.sqlite
+*.sqlite3
+migrations/versions/
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/dist/
+
+# Backend Python
+backend/__pycache__/
+backend/*.egg-info/
+backend/dist/
+backend/build/
+backend/.pytest_cache/
+backend/.coverage
+backend/htmlcov/
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+
+# Sensitive files
+secrets/
+.secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+private.key
+
+# Testing
+.coverage
+.coverage.*
+htmlcov/
+
+# OS & IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
