@@ -11,6 +11,19 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import Base, UUIDMixin, TimestampMixin
 
 
+class ConsultantModel(Base, UUIDMixin, TimestampMixin):
+    __tablename__ = "consultants"
+
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    slug: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
+    logo_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+
+    # Relationships
+    users: Mapped[List["UserModel"]] = relationship(back_populates="consultant")
+    audits: Mapped[List["AuditModel"]] = relationship(back_populates="consultant")
+    audit_findings: Mapped[List["AuditFindingModel"]] = relationship(back_populates="consultant")
+
+
 class UserModel(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "users"
 
@@ -19,6 +32,10 @@ class UserModel(Base, UUIDMixin, TimestampMixin):
     hashed_password: Mapped[str] = mapped_column(String(255))
     roles: Mapped[dict] = mapped_column(JSON, default=list)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    consultant_id: Mapped[str] = mapped_column(String(36), ForeignKey("consultants.id"), index=True, nullable=False)
+
+    # Relationship
+    consultant: Mapped["ConsultantModel"] = relationship(back_populates="users")
 
 
 class AuditModel(Base, UUIDMixin, TimestampMixin):
@@ -31,10 +48,13 @@ class AuditModel(Base, UUIDMixin, TimestampMixin):
     compliance_percentage: Mapped[float] = mapped_column(Float, default=0.0)
     risk_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     report_data: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    consultant_id: Mapped[str] = mapped_column(String(36), ForeignKey("consultants.id"), index=True, nullable=False)
 
+    # Relationships
     findings: Mapped[List["AuditFindingModel"]] = relationship(
         back_populates="audit", cascade="all, delete-orphan"
     )
+    consultant: Mapped["ConsultantModel"] = relationship(back_populates="audits")
 
 
 class AuditFindingModel(Base, UUIDMixin, TimestampMixin):
@@ -46,11 +66,14 @@ class AuditFindingModel(Base, UUIDMixin, TimestampMixin):
     description: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(50), default="open")
     recommendation: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    consultant_id: Mapped[str] = mapped_column(String(36), ForeignKey("consultants.id"), index=True, nullable=False)
 
+    # Relationships
     audit: Mapped["AuditModel"] = relationship(back_populates="findings")
     corrective_actions: Mapped[List["CorrectiveActionModel"]] = relationship(
         back_populates="finding", cascade="all, delete-orphan"
     )
+    consultant: Mapped["ConsultantModel"] = relationship(back_populates="audit_findings")
 
 
 class CorrectiveActionModel(Base, UUIDMixin, TimestampMixin):
